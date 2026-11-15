@@ -70,11 +70,11 @@
       el horario = schedule
       la rutina = routine
       la soledad = solitude; loneliness
-      acostumbrarse (a) = to get used to = acostumbrarse
+      acostumbrarse (a) = to get used to; to grow accustomed to = acostumbrarse
       arreglarse = to get ready
       averiguar = to find out; to check
       probar (a) = to try = probar
-      soler = to be in the habit of; to usually (do)
+      soler = to be in the habit of; to be used to
       atrasado = late
       cotidiano = everyday
       diario = daily
