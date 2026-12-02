@@ -302,6 +302,7 @@
     { id: 'leccion', name: 'lección' },
     { id: 'general', name: 'general' },
     { id: 'lectura', name: 'lectura' },
+    { id: 'tarjetas', name: 'tarjetas' },
   ];
 
   D.lessonKit = { slug, hash, rngFor, shuffle, choice, distractors, forms, parse, words, vocabItems, conj, verbNamed };

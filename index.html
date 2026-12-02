@@ -746,6 +746,35 @@
           <label class="opt"><input class="opt-input" type="radio" name="reading" value="abuela"><span class="opt-box opt-radio" aria-hidden="true"></span><span class="opt-name">Así era la vida de mi abuela</span><span class="opt-ex">vida diaria</span><span class="opt-count"></span></label>
         </fieldset>
       </div>
+      <div class="rail" id="rail-tarjetas" data-rail="tarjetas" hidden>
+        <label class="pick" for="deck">
+          <span class="group-h">tarjetas</span>
+          <span class="pick-box">
+            <select class="pick-select" id="deck">
+              <optgroup label="Descubre 3">
+                <option value="D3.3">3.3 · La vida diaria</option>
+              </optgroup>
+            </select>
+          </span>
+        </label>
+        <fieldset class="group" id="flash-dir">
+          <legend class="group-h">primero</legend>
+          <div class="seg seg-3">
+            <label class="seg-opt"><input class="opt-input" type="radio" name="flash-dir" value="es"><span>es → en</span></label>
+            <label class="seg-opt"><input class="opt-input" type="radio" name="flash-dir" value="en"><span>en → es</span></label>
+            <label class="seg-opt"><input class="opt-input" type="radio" name="flash-dir" value="mix"><span>mezcla</span></label>
+          </div>
+        </fieldset>
+        <div class="lesson-filters flash-groups" data-deck="D3.3" hidden>
+          <fieldset class="group">
+            <legend class="group-h">grupos</legend>
+            <label class="opt"><input class="opt-input" type="checkbox" value="casa" data-key="flash:D3.3"><span class="opt-box" aria-hidden="true"></span><span class="opt-name">en casa</span><span class="opt-ex">barrer · to sweep</span><span class="opt-count"></span></label>
+            <label class="opt"><input class="opt-input" type="checkbox" value="compras" data-key="flash:D3.3"><span class="opt-box" aria-hidden="true"></span><span class="opt-name">de compras</span><span class="opt-ex">la ganga · bargain</span><span class="opt-count"></span></label>
+            <label class="opt"><input class="opt-input" type="checkbox" value="expresiones" data-key="flash:D3.3"><span class="opt-box" aria-hidden="true"></span><span class="opt-name">expresiones</span><span class="opt-ex">a menudo · often</span><span class="opt-count"></span></label>
+            <label class="opt"><input class="opt-input" type="checkbox" value="vida" data-key="flash:D3.3"><span class="opt-box" aria-hidden="true"></span><span class="opt-name">la vida diaria</span><span class="opt-ex">soler · to be in the habit of</span><span class="opt-count"></span></label>
+          </fieldset>
+        </div>
+      </div>
       <!-- /menu:rail -->
 
       <div class="side-foot">
@@ -777,6 +806,7 @@
           <button class="mode" id="tab-leccion" type="button" role="tab" data-mode="leccion" aria-controls="stage" aria-selected="false" tabindex="-1">lección</button>
           <button class="mode" id="tab-general" type="button" role="tab" data-mode="general" aria-controls="stage" aria-selected="false" tabindex="-1">general</button>
           <button class="mode" id="tab-lectura" type="button" role="tab" data-mode="lectura" aria-controls="read" aria-selected="false" tabindex="-1">lectura</button>
+          <button class="mode" id="tab-tarjetas" type="button" role="tab" data-mode="tarjetas" aria-controls="flash" aria-selected="false" tabindex="-1">tarjetas</button>
           <!-- /menu:tabs -->
         </div>
         <div class="stats">
@@ -839,6 +869,8 @@
       </section>
 
       <section class="read" id="read" role="tabpanel" hidden></section>
+
+      <section class="flash" id="flash" role="tabpanel" hidden></section>
     </main>
   </div>
   <p class="sr" id="live" role="status" aria-live="polite"></p>
@@ -852,6 +884,7 @@
   <script src="js/core/guard.js"></script>
   <script src="js/core/deck.js"></script>
   <script src="js/core/lessons.js"></script>
+  <script src="js/core/flash.js"></script>
   <script src="js/core/conjugate.js"></script>
   <script src="js/data/verb.js"></script>
   <script src="js/tenses/present.js"></script>
@@ -874,8 +907,10 @@
   <script src="js/data/lessons/d3-1.js"></script>
   <script src="js/data/lessons/d3-3.js"></script>
   <script src="js/data/lessons/general.js"></script>
+  <script src="js/data/flashcards/d3-3.js"></script>
   <script src="js/ui/motion.js"></script>
   <script src="js/ui/reading.js"></script>
+  <script src="js/ui/flash.js"></script>
   <script src="js/ui/app.js"></script>
 </body>
 </html>

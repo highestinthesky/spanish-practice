@@ -14,6 +14,7 @@ const SCRIPT_ORDER = [
   'js/core/guard.js',
   'js/core/deck.js',
   'js/core/lessons.js',
+  'js/core/flash.js',
   'js/core/conjugate.js',
   'js/data/verb.js',
   'js/tenses/present.js',
@@ -36,9 +37,10 @@ const SCRIPT_ORDER = [
   'js/data/lessons/d3-1.js',
   'js/data/lessons/d3-3.js',
   'js/data/lessons/general.js',
+  'js/data/flashcards/d3-3.js',
 ];
-// The UI: motion and the reading view, then the app that wires them up.
-const UI_SCRIPTS = ['js/ui/motion.js', 'js/ui/reading.js', 'js/ui/app.js'];
+// The UI: motion, the reading and flashcard views, then the app that wires them up.
+const UI_SCRIPTS = ['js/ui/motion.js', 'js/ui/reading.js', 'js/ui/flash.js', 'js/ui/app.js'];
 
 // Loads every script that exists yet, so early tasks can run before later files are written.
 function load() {

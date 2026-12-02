@@ -42,7 +42,7 @@
     prompt: $('prompt'), gloss: $('gloss'), choices: $('choices'),
     form: $('form'), field: $('field'), input: $('input'), echo: $('echo'), submit: $('submit'),
     nudge: $('nudge'), fix: $('fix'), right: $('right'), why: $('why'), next: $('next'), keys: $('keys'), empty: $('empty'),
-    burst: $('burst'), conj: $('conj'), read: $('read'), live: $('live'),
+    burst: $('burst'), conj: $('conj'), read: $('read'), flash: $('flash'), deck: $('deck'), flashDir: $('flash-dir'), live: $('live'),
   };
 
   const MODE_IDS = D.MODES.map((m) => m.id);
@@ -71,10 +71,20 @@
     syncRail();
     reading.mount(id);
   });
+  const flash = D.createFlash({
+    host: el.flash,
+    motion,
+    store,
+    announce,
+    onAnswer: (ok) => renderStats(ok),
+    onScores: () => syncRail(),
+  });
   const readings = () => D.lessons.readings();
   const firstReading = () => (readings().some((r) => r.id === settings().reading) ? settings().reading : readings()[0].id);
 
-  const engine = () => (appMode === 'conjugar' ? session : appMode === 'lectura' ? reading : deckFor(appMode));
+  const engine = () => (appMode === 'conjugar' ? session : appMode === 'lectura' ? reading : appMode === 'tarjetas' ? flash : deckFor(appMode));
+  // Views with their own panel instead of the card.
+  const ownPanel = (m) => m === 'lectura' || m === 'tarjetas';
 
   // Long words and answers shrink so they never overflow. English meanings can be a whole phrase.
   const verbScale = (n) => (n <= 7 ? 1 : n <= 9 ? 0.86 : n <= 11 ? 0.72 : n <= 16 ? 0.56 : n <= 24 ? 0.42 : 0.32);
@@ -160,7 +170,8 @@
   // Every menu is in index.html (written by tools/menu.js). This wires them up and shows the active mode's.
   const rails = Array.from(el.side.querySelectorAll('.rail'));
   const railFor = (m) => rails.find((r) => r.dataset.rail === m);
-  const lessonBoxes = Array.from(el.side.querySelectorAll('.lesson-filters'));
+  const lessonBoxes = Array.from(el.side.querySelectorAll('.lesson-filters[data-lesson]'));
+  const flashBoxes = Array.from(el.side.querySelectorAll('.flash-groups'));
   const countOf = (input) => input.closest('.opt').querySelector('.opt-count');
   const uptoId = () => {
     const all = D.lessons.list();
@@ -197,6 +208,10 @@
         if (drawerOpen()) closeRail();
       });
     }
+    el.deck.addEventListener('change', () => changed(() => store.setSetting('flashDeck', el.deck.value)));
+    for (const input of el.flashDir.querySelectorAll('input')) {
+      input.addEventListener('change', () => changed(() => store.setSetting('flashDir', input.value)));
+    }
     el.vos.addEventListener('change', () => changed(() => session.setVosotros(el.vos.checked)));
     // Grading only: the current question stays.
     el.strict.addEventListener('change', () => store.setSetting('strictAccents', el.strict.checked));
@@ -219,6 +234,7 @@
   function showRail() {
     for (const r of rails) r.hidden = r.dataset.rail !== appMode;
     for (const box of lessonBoxes) box.hidden = box.dataset.lesson !== lessonId();
+    for (const box of flashBoxes) box.hidden = box.dataset.deck !== flash.deckId();
   }
 
   // On a wide screen a change takes effect at once; inside the drawer it waits until the drawer closes.
@@ -232,6 +248,10 @@
   function refresh() {
     settingsDirty = false;
     if (appMode === 'lectura') return;
+    if (appMode === 'tarjetas') {
+      flash.mount();
+      return;
+    }
     renderStats();
     if (mode !== 'correct') nextPrompt(false);
   }
@@ -287,6 +307,23 @@
         countOf(input).textContent = s ? `${s.r}/${s.t}` : '–';
       }
       poolText(readings().length, 'lectura', 'lecturas');
+      return;
+    }
+    if (appMode === 'tarjetas') {
+      const deck = flash.deckId();
+      const off = exOff(`flash:${deck}`);
+      el.deck.value = deck;
+      for (const input of el.flashDir.querySelectorAll('input')) input.checked = input.value === st.flashDir;
+      const box = flashBoxes.find((b) => !b.hidden);
+      const groups = D.flash.groups(deck);
+      for (const input of box.querySelectorAll('input[data-key]')) {
+        input.checked = !off.includes(input.value);
+        const g = groups.find((x) => x.id === input.value);
+        countOf(input).textContent = String(g ? g.count : 0);
+      }
+      poolText(flash.size(), 'tarjeta', 'tarjetas');
+      const last = flash.scores()[flash.scoreKey(deck)];
+      if (last) el.pool.appendChild(node('span', 'pool-fresh', `última vez ${last.r}/${last.t}`));
       return;
     }
     const general = appMode === 'general';
@@ -409,8 +446,11 @@
   function applyMode(first, focusContent) {
     el.app.dataset.mode = appMode;
     const lectura = appMode === 'lectura';
-    el.stage.hidden = lectura;
+    const tarjetas = appMode === 'tarjetas';
+    el.stage.hidden = ownPanel(appMode);
     el.read.hidden = !lectura;
+    el.flash.hidden = !tarjetas;
+    el.flash.setAttribute('aria-labelledby', 'tab-tarjetas');
     el.stage.setAttribute('aria-labelledby', `tab-${appMode}`);
     el.read.setAttribute('aria-labelledby', 'tab-lectura');
     syncTabs(first);
@@ -420,6 +460,12 @@
       prompt = null;
       hideTable();
       reading.mount(firstReading());
+      return;
+    }
+    if (tarjetas) {
+      prompt = null;
+      hideTable();
+      flash.mount();
       return;
     }
     prompt = null;
@@ -451,6 +497,10 @@
 
   function focusAnswer() {
     if (appMode === 'lectura') return false;
+    if (appMode === 'tarjetas') {
+      flash.focus();
+      return true;
+    }
     // The group, not an option: a focused option would stand out, and it is the answer one time in four.
     if (mode === 'asking' && el.stage.dataset.kind === 'choice') {
       if (!el.choices.firstChild) return false;
@@ -856,6 +906,10 @@
       if (reading.key(e)) e.preventDefault();
       return;
     }
+    if (appMode === 'tarjetas') {
+      if (flash.key(e)) e.preventDefault();
+      return;
+    }
     if (e.target === el.input) return;
     // Choices: 1–4 pick an option; Enter moves on after a miss.
     if (el.stage.dataset.kind === 'choice' && mode === 'asking' && /^[1-4]$/.test(e.key)) {
@@ -887,5 +941,5 @@
   applyMode(true, true);
   motion.ambient(el.ambient);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncTabs(true));
-  if (appMode !== 'lectura' && !prompt) openRail();
+  if (!ownPanel(appMode) && !prompt) openRail();
 })();

@@ -7,7 +7,7 @@
   const BOOKS = ['all', 'D1', 'D2', 'D3'];
 
   function defaults() {
-    return { items: {}, settings: { chips: [], vosotros: true, tense: 'present', tenses: null, book: 'all', offBy: {}, mode: 'conjugar', ex: {}, reading: '', scores: {}, strictAccents: false, lesson: 'D3.2', upto: 'D3.2', focus: '' } };
+    return { items: {}, settings: { chips: [], vosotros: true, tense: 'present', tenses: null, book: 'all', offBy: {}, mode: 'conjugar', ex: {}, reading: '', scores: {}, strictAccents: false, lesson: 'D3.2', upto: 'D3.2', focus: '', flashDeck: 'D3.3', flashDir: 'es' } };
   }
 
   const LESSON = /^D[123]\.\d+$/;
@@ -63,6 +63,9 @@
       if (typeof s.lesson === 'string' && LESSON.test(s.lesson)) out.settings.lesson = s.lesson;
       if (typeof s.upto === 'string' && LESSON.test(s.upto)) out.settings.upto = s.upto;
       if (typeof s.focus === 'string' && (s.focus === '' || LESSON.test(s.focus))) out.settings.focus = s.focus;
+      // Flashcards: the deck (a lesson id) and which side shows first.
+      if (typeof s.flashDeck === 'string' && LESSON.test(s.flashDeck)) out.settings.flashDeck = s.flashDeck;
+      if (['es', 'en', 'mix'].includes(s.flashDir)) out.settings.flashDir = s.flashDir;
       if (OLD_L2.includes(out.settings.mode)) {
         out.settings.mode = 'leccion';
         out.settings.lesson = 'D3.2';
