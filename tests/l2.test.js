@@ -6,8 +6,8 @@ const D = require('./helpers/load')();
 const base = { vosotros: true, ex: {} };
 const EXERCISE_MODES = ['vocab', 'pronombres', 'gustar', 'mezcla'];
 
-test('the modes are conjugar, lección, general, lectura', () => {
-  assert.deepEqual(D.MODES.map((m) => m.id), ['conjugar', 'leccion', 'general', 'lectura']);
+test('the modes are conjugar, lección, general, lectura, tarjetas', () => {
+  assert.deepEqual(D.MODES.map((m) => m.id), ['conjugar', 'leccion', 'general', 'lectura', 'tarjetas']);
 });
 
 test('Lección 2 is lesson D3.2: every L2 deck plus the reflexive verbs, under one set of filters', () => {

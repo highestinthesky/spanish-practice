@@ -14,6 +14,7 @@ const FILE = path.join(load.ROOT, 'index.html');
 const REGIONS = ['tabs', 'rail'];
 
 const BOOK_NAMES = { all: 'todos', D1: 'Descubre 1', D2: 'Descubre 2', D3: 'Descubre 3' };
+const PANELS = { lectura: 'read', tarjetas: 'flash' };
 const BOOK_TITLES = { D1: 'Descubre 1', D2: 'Descubre 2', D3: 'Descubre 3' };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -53,7 +54,7 @@ const indent = (lines, n) => lines.map((l) => (l ? ' '.repeat(n) + l : l));
 
 function tabs(D) {
   return D.MODES.map(
-    (m) => `<button class="mode" id="tab-${m.id}" type="button" role="tab" data-mode="${m.id}" aria-controls="${m.id === 'lectura' ? 'read' : 'stage'}" aria-selected="false" tabindex="-1">${esc(m.name)}</button>`,
+    (m) => `<button class="mode" id="tab-${m.id}" type="button" role="tab" data-mode="${m.id}" aria-controls="${PANELS[m.id] || 'stage'}" aria-selected="false" tabindex="-1">${esc(m.name)}</button>`,
   );
 }
 
@@ -138,10 +139,33 @@ function lecturaRail(D) {
   return out;
 }
 
+const DIR_NAMES = { es: 'es → en', en: 'en → es', mix: 'mezcla' };
+
+// Flashcards: the deck, which side shows first, and one box per vocabulary group.
+function tarjetasRail(D) {
+  const decks = D.flash.list();
+  const out = ['<div class="rail" id="rail-tarjetas" data-rail="tarjetas" hidden>'];
+  out.push(...indent(select('deck', 'tarjetas', decks.map((d) => ({ id: d.lesson, title: d.title, book: d.lesson.split('.')[0] }))), 2));
+  const seg = ['<div class="seg seg-3">'];
+  for (const dir of D.flash.DIRS) {
+    seg.push(`  <label class="seg-opt"><input class="opt-input" type="radio" name="flash-dir" value="${dir}"><span>${esc(DIR_NAMES[dir])}</span></label>`);
+  }
+  seg.push('</div>');
+  out.push(...indent(fieldset('primero', seg, { id: 'flash-dir' }), 2));
+  for (const d of decks) {
+    out.push(`  <div class="lesson-filters flash-groups" data-deck="${d.lesson}" hidden>`);
+    const rows = D.flash.groups(d.lesson).map((g) => opt({ value: g.id, label: g.name, example: g.example, data: { 'data-key': `flash:${d.lesson}` } }));
+    out.push(...indent(fieldset('grupos', rows), 4));
+    out.push('  </div>');
+  }
+  out.push('</div>');
+  return out;
+}
+
 function render(D) {
   return {
     tabs: indent(tabs(D), 10),
-    rail: indent([...conjugarRail(D), ...leccionRail(D), ...generalRail(D), ...lecturaRail(D)], 6),
+    rail: indent([...conjugarRail(D), ...leccionRail(D), ...generalRail(D), ...lecturaRail(D), ...tarjetasRail(D)], 6),
   };
 }
 

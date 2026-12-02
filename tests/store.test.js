@@ -15,7 +15,7 @@ function fakeStorage(initial) {
 
 test('fresh store has defaults', () => {
   const s = D.createStore(() => fakeStorage());
-  assert.deepEqual(s.state(), { items: {}, settings: { chips: [], vosotros: true, tense: 'present', tenses: null, book: 'all', offBy: {}, mode: 'conjugar', ex: {}, reading: '', scores: {}, strictAccents: false, lesson: 'D3.2', upto: 'D3.2', focus: '' } });
+  assert.deepEqual(s.state(), { items: {}, settings: { chips: [], vosotros: true, tense: 'present', tenses: null, book: 'all', offBy: {}, mode: 'conjugar', ex: {}, reading: '', scores: {}, strictAccents: false, lesson: 'D3.2', upto: 'D3.2', focus: '', flashDeck: 'D3.3', flashDir: 'es' } });
 });
 
 test('the storage key is conjugacion.v1', () => {
@@ -87,7 +87,7 @@ test('sanitize drops bad items and bad settings but keeps good ones', () => {
   });
   const s = D.createStore(() => fakeStorage(raw));
   assert.deepEqual(Object.keys(s.state().items), ['good']);
-  assert.deepEqual(s.state().settings, { chips: ['e→ie'], vosotros: true, tense: 'present', tenses: null, book: 'all', offBy: {}, mode: 'conjugar', ex: {}, reading: '', scores: {}, strictAccents: false, lesson: 'D3.2', upto: 'D3.2', focus: '' });
+  assert.deepEqual(s.state().settings, { chips: ['e→ie'], vosotros: true, tense: 'present', tenses: null, book: 'all', offBy: {}, mode: 'conjugar', ex: {}, reading: '', scores: {}, strictAccents: false, lesson: 'D3.2', upto: 'D3.2', focus: '', flashDeck: 'D3.3', flashDir: 'es' });
 });
 
 test('clear resets state and removes the stored key', () => {
@@ -175,4 +175,11 @@ test('the ticked tenses are kept as a list of strings', () => {
   const raw = JSON.stringify({ settings: { tenses: ['present', 3, 'preterite'] } });
   const s = D.createStore(() => ({ getItem: () => raw, setItem() {}, removeItem() {} }));
   assert.deepEqual(s.state().settings.tenses, ['present', 'preterite']);
+});
+
+test('flashcard settings: a lesson id and es, en or mix; anything else falls back', () => {
+  for (const [deck, dir, want] of [['D3.1', 'en', ['D3.1', 'en']], ['D3.3', 'mix', ['D3.3', 'mix']], ['nope', 'fr', ['D3.3', 'es']], [7, null, ['D3.3', 'es']]]) {
+    const s = D.createStore(() => fakeStorage(JSON.stringify({ settings: { flashDeck: deck, flashDir: dir } })));
+    assert.deepEqual([s.state().settings.flashDeck, s.state().settings.flashDir], want, `${deck} ${dir}`);
+  }
 });
