@@ -47,7 +47,7 @@ test('all ids the UI needs exist in the page', () => {
 test('outside the generated menus the page has no prose: just the wordmark and the two switches', () => {
   const body = html.slice(html.indexOf('<body>'), html.indexOf('<script')).replace(/<!-- menu:(\w+) [\s\S]*?<!-- \/menu:\1 -->/g, '');
   const text = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.equal(text, 'repaso vosotros acentos estrictos');
+  assert.equal(text, 'repaso vosotros strict accents');
 });
 
 test('index.html carries the menus written from the data (run npm run menu when this fails)', () => {
@@ -75,7 +75,7 @@ test('every menu is in the page markup: tabs, tense, book and type boxes, lesson
 });
 
 test('the settings rail uses real form controls: a labelled drawer button, fieldsets, a vosotros switch', () => {
-  assert.match(html, /id="menu"[^>]*aria-label="ajustes"[^>]*aria-controls="side"[^>]*aria-expanded="false"/);
+  assert.match(html, /id="menu"[^>]*aria-label="settings"[^>]*aria-controls="side"[^>]*aria-expanded="false"/);
   assert.match(html, /<fieldset class="group" id="tenses">/);
   assert.match(html, /<fieldset class="group" id="book">/);
   assert.match(html, /<div class="tense-types" id="types">/);
@@ -105,4 +105,16 @@ test('app.css only transitions transform, opacity and visibility (Global Constra
       assert.ok(['transform', 'opacity', 'visibility'].includes(prop), `transition on "${prop}" in: ${decl}`);
     }
   }
+});
+
+test('every name the menus show has English (js/core/en.js)', () => {
+  const { render } = require('../tools/menu');
+  assert.deepEqual(render(load()).missing, []);
+  for (const tab of ['Conjugate', 'Lesson', 'Review', 'Stories', 'Flashcards']) assert.ok(html.includes(`>${tab}</button>`), tab);
+});
+
+test('the stories menu offers a story with verb blanks as a fill-in or as questions', () => {
+  assert.match(html, /<fieldset class="group" id="read-activity" hidden>/);
+  assert.ok(html.includes('name="read-activity" value="verbs"'));
+  assert.ok(html.includes('name="read-activity" value="questions"'));
 });

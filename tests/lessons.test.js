@@ -135,3 +135,53 @@ test('readings: markers parse and every reference question points at a marker in
   const ids = D.lessons.readings().map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length, 'two readings share an id');
 });
+
+test('the scarecrow story: every worksheet verb is a blank with an answer, a hint, a known tense and a why', () => {
+  const story = D.lessons.readings().find((r) => r.id === 'espantapajaros');
+  assert.ok(story, 'the story is a D3.3 reading');
+  assert.equal(story.lesson, 'D3.3');
+  const blanks = D.lessons.parseReading(story.text).filter((p) => p.type === 'blank');
+  assert.equal(story.blanks, blanks.length);
+  assert.ok(blanks.length >= 60, `${blanks.length} blanks`);
+  for (const b of blanks) {
+    assert.ok(b.answers.length && b.answers.every(Boolean), b.hint);
+    assert.ok(b.hint && b.why, b.text);
+    assert.ok(D.lessons.BLANK_TENSES[b.tense], `${b.text}: tense ${b.tense}`);
+  }
+  // Mostly the test's point: preterite against imperfect.
+  const pi = blanks.filter((b) => b.tense === 'pret' || b.tense === 'imp').length;
+  assert.ok(pi >= blanks.length - 6);
+  // Its questions are about the story only: no "why this tense" multiple choice.
+  assert.ok(story.questions.every((q) => q.kind !== 'tiempo'));
+});
+
+test('the scarecrow drill: one fill-in per blank, the blank in its sentence and the other verbs filled in', () => {
+  const items = D.lessons.all('D3.3').filter((it) => it.skill === 'espantapajaros');
+  const story = D.lessons.readings().find((r) => r.id === 'espantapajaros');
+  assert.equal(items.length, story.blanks);
+  for (const it of items) {
+    assert.equal(it.form, 'gap');
+    assert.equal((it.prompt.match(/___ \(/g) || []).length, 1, it.prompt);
+    assert.ok(!/\(\(|\)\)|\[\[|\u0000/.test(it.prompt), it.prompt);
+    assert.match(it.why, /^(preterite|imperfect|past participle|pluperfect|imperfect subjunctive): /);
+  }
+  assert.equal(new Set(items.map((it) => it.id)).size, items.length);
+});
+
+test('D3.3 preterite-or-imperfect is all fill-in: type the verb, no multiple choice', () => {
+  const items = D.lessons.all('D3.3').filter((it) => it.skill === 'pret-imp');
+  assert.ok(items.length >= 30);
+  for (const it of items) {
+    assert.equal(it.form, 'gap', it.prompt);
+    assert.match(it.prompt, /___ \([^)]+\)/, it.prompt);
+  }
+});
+
+test('a lesson menu groups its exercises into vocabulary, grammar and stories', () => {
+  const names = D.lessons.filters('D3.3').map((g) => g.name);
+  assert.deepEqual(names, ['vocabulario', 'gramática', 'cuentos', 'tema']);
+  const story = D.lessons.filters('D3.3').find((g) => g.name === 'cuentos');
+  assert.deepEqual(story.items.map((x) => x.id), ['espantapajaros']);
+  // A lesson with no story has no stories section.
+  assert.ok(!D.lessons.filters('D3.1').some((g) => g.name === 'cuentos'));
+});

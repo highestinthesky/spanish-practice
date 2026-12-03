@@ -7,6 +7,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // Same order as the <script> tags in index.html (a test enforces this).
 const SCRIPT_ORDER = [
   'js/core/normalize.js',
+  'js/core/en.js',
   'js/core/tenses.js',
   'js/core/store.js',
   'js/core/scheduler.js',

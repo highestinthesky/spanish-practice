@@ -40,7 +40,7 @@
 
     function head() {
       const h = node('header', 'read-head flash-head');
-      h.append(node('span', 'read-tag', `${deck.lesson.slice(1)} · tarjetas`), node('h1', 'read-title', deck.title));
+      h.append(node('span', 'read-tag', `${deck.lesson.slice(1)} · flashcards`), node('h1', 'read-title', deck.title));
       return h;
     }
 
@@ -52,7 +52,7 @@
       parts = { head: head() };
       if (!cards.length) {
         const box = node('div', 'qcard flash-empty');
-        box.append(node('p', 'qkind', 'tarjetas'), node('h2', 'qtext', 'Elige al menos un grupo.'));
+        box.append(node('p', 'qkind', 'flashcards'), node('h2', 'qtext', 'Pick at least one topic.'));
         host.replaceChildren(parts.head, box);
         return;
       }
@@ -62,7 +62,7 @@
       const fill = node('span', 'flash-fill');
       bar.appendChild(fill);
       const n = node('span', 'quiz-n flash-n');
-      const shuffle = node('button', 'flash-shuffle', 'barajar');
+      const shuffle = node('button', 'flash-shuffle', 'shuffle');
       shuffle.type = 'button';
       shuffle.addEventListener('click', () => mount(only));
       top.append(bar, n, shuffle);
@@ -71,11 +71,11 @@
       const actions = node('div', 'flash-actions');
       const again = node('button', 'btn btn-ghost flash-again');
       again.type = 'button';
-      again.append(node('span', 'choice-key', '1'), node('span', null, 'otra vez'));
+      again.append(node('span', 'choice-key', '1'), node('span', null, 'again'));
       again.addEventListener('click', () => grade(false));
       const know = node('button', 'btn flash-know');
       know.type = 'button';
-      know.append(node('span', 'choice-key', '2'), node('span', null, 'lo sé'));
+      know.append(node('span', 'choice-key', '2'), node('span', null, 'got it'));
       know.addEventListener('click', () => grade(true));
       actions.append(again, know);
 
@@ -90,13 +90,13 @@
       const lang = side === 'front' ? front : front === 'es' ? 'en' : 'es';
       const meta = node('p', 'meta');
       const group = deck.groups.find((g) => g.id === card.group);
-      meta.appendChild(node('span', 'person', group ? group.name : ''));
+      meta.appendChild(node('span', 'person', group ? D.en(group.name) : ''));
       if (lang === 'es' && card.note) meta.appendChild(node('span', 'flash-note', card.note));
       const text = lang === 'es' ? card.es : card.en;
       const word = node('p', `flash-word flash-word-${lang}`, text);
       word.lang = lang;
       word.style.setProperty('--flash-scale', String(scale(text.length, lang)));
-      const foot = node('p', 'flash-hint', side === 'front' ? (lang === 'es' ? '¿qué significa?' : '¿cómo se dice?') : lang === 'es' ? 'español' : 'inglés');
+      const foot = node('p', 'flash-hint', side === 'front' ? (lang === 'es' ? 'what does it mean?' : 'how do you say it?') : lang === 'es' ? 'Spanish' : 'English');
       f.append(meta, word, foot);
       return f;
     }
@@ -115,10 +115,10 @@
       inner.append(face('front', c.card, c.front), face('back', c.card, c.front));
       card.appendChild(inner);
       if (round.isRetry()) {
-        const flag = node('span', 'flag flash-flag', 'repaso');
+        const flag = node('span', 'flag flash-flag', 'review');
         card.appendChild(flag);
       }
-      card.setAttribute('aria-label', `${c.front === 'es' ? c.card.es : c.card.en}. Toca para voltear.`);
+      card.setAttribute('aria-label', `${c.front === 'es' ? c.card.es : c.card.en}. Tap to flip.`);
       card.addEventListener('click', flip);
       parts.stack.replaceChildren(card);
       parts.card = card;
@@ -173,7 +173,7 @@
         motion.burst(host, from, streak % MILESTONE === 0 ? 26 : 10);
         if (streak % MILESTONE === 0) motion.stamp(host, `×${streak}`);
       }
-      announce(ok ? 'lo sé' : 'otra vez');
+      announce(ok ? 'got it' : 'again');
       syncProgress();
       const old = parts.card;
       const next = () => (round.done() ? finish() : show(false));
