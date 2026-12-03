@@ -218,10 +218,18 @@
     return items;
   }
 
+  const SECTIONS = [['vocab', 'vocabulario'], ['gram', 'gramática'], ['story', 'cuentos']];
+  const sectionOf = (sk) => sk.section || (VOCAB_SKILLS.includes(sk.id) ? 'vocab' : 'gram');
+
   const filtersOf = (def) => {
     if (!def) return [];
     if (def.filters) return def.filters;
-    const out = [{ id: 'skill', name: 'ejercicio', items: def.skills }];
+    // Exercises sit in sections: vocabulary, grammar and the stories of the lesson.
+    const out = [];
+    for (const [section, name] of SECTIONS) {
+      const items = def.skills.filter((sk) => sectionOf(sk) === section);
+      if (items.length) out.push({ id: `skill-${section}`, name, items });
+    }
     if (def.groups && def.groups.length) out.push({ id: 'tema', name: 'tema', items: def.groups });
     return out;
   };
@@ -269,6 +277,7 @@
         (def.readings || []).map((r) => ({
           ...r,
           lesson: def.id,
+          blanks: parseReading(r.text).filter((p) => p.type === 'blank').length,
           questions: r.questions.map((qn, i) => (qn.fixed || qn.correct != null ? qn : { ...qn, ...choice(`r:${r.id}:${i}`, qn.options) })),
         })),
       );
@@ -276,23 +285,56 @@
     return readingCache.get(def.id);
   }
 
-  // Flat list of parts: text, gloss ([[word|gloss]]), ref ({{word|id}}) and a break between paragraphs.
+  // Flat list of parts: text, gloss ([[word|gloss]]), ref ({{word|id}}), a verb blank
+  // ((answer / other answer|hint|tense|why)) and a break between paragraphs. The tense is one of BLANK_TENSES.
+  //
   function parseReading(text) {
     const parts = [];
     text.split(/\n\s*\n/).forEach((para, i) => {
       if (i) parts.push({ type: 'break' });
-      const re = /\[\[([^|\]]+)\|([^\]]+)\]\]|\{\{([^|}]+)\|([^}]+)\}\}/g;
+      const re = /\[\[([^|\]]+)\|([^\]]+)\]\]|\{\{([^|}]+)\|([^}]+)\}\}|\(\(([^|)]+)\|([^|)]+)\|([^|)]+)\|([^)]+)\)\)/g;
       let at = 0;
       let m;
       while ((m = re.exec(para))) {
         if (m.index > at) parts.push({ type: 'text', text: para.slice(at, m.index) });
         if (m[1]) parts.push({ type: 'gloss', text: m[1], gloss: m[2] });
-        else parts.push({ type: 'ref', text: m[3], id: m[4] });
+        else if (m[3]) parts.push({ type: 'ref', text: m[3], id: m[4] });
+        else {
+          const answers = m[5].split('/').map((x) => x.trim());
+          parts.push({ type: 'blank', text: answers[0], answers, hint: m[6].trim(), tense: m[7].trim(), why: m[8].trim() });
+        }
         at = re.lastIndex;
       }
       if (at < para.length) parts.push({ type: 'text', text: para.slice(at) });
     });
     return parts;
+  }
+
+  const BLANK_TENSES = { pret: 'preterite', imp: 'imperfect', part: 'past participle', plusc: 'pluperfect', subj: 'imperfect subjunctive' };
+
+  // One fill-in item per verb blank of a story: its sentence, that verb blank with its hint, the others filled in.
+  function storyItems(lesson, skill, text) {
+    const items = [];
+    for (const para of text.split(/\n\s*\n/)) {
+      const blanks = [];
+      const flat = parseReading(para)
+        .map((p) => {
+          if (p.type !== 'blank') return p.text;
+          blanks.push(p);
+          return `\u0000${blanks.length - 1}\u0000`;
+        })
+        .join('');
+      for (const sentence of flat.match(/[^.!?]+(?:[.!?…]+|$)/g) || []) {
+        const ids = Array.from(sentence.matchAll(/\u0000(\d+)\u0000/g), (m) => Number(m[1]));
+        for (const k of ids) {
+          const b = blanks[k];
+          const prompt = sentence.trim().replace(/\u0000(\d+)\u0000/g, (m, j) => (Number(j) === k ? `___ (${b.hint})` : blanks[Number(j)].text));
+          const id = `${lesson}:${skill}:${hash(prompt)}`;
+          items.push({ id, skill, prompt, why: `${BLANK_TENSES[b.tense] || b.tense}: ${b.why}`, vos: false, form: 'gap', answers: b.answers });
+        }
+      }
+    }
+    return items;
   }
 
   const MIX_NAMES = { traduccion: 'traducción', error: 'corrige', tiempo: 'tiempo verbal', elige: 'elige' };
@@ -305,7 +347,7 @@
     { id: 'tarjetas', name: 'tarjetas' },
   ];
 
-  D.lessonKit = { slug, hash, rngFor, shuffle, choice, distractors, forms, parse, words, vocabItems, conj, verbNamed };
+  D.lessonKit = { slug, hash, rngFor, shuffle, choice, distractors, forms, parse, words, vocabItems, conj, verbNamed, storyItems };
   D.addLesson = addLesson;
   D.addMixed = (lesson, skill, text) => {
     for (const it of parse(`mix.${lesson}`, skill, text)) mixed.push({ ...it, lesson, cat: 'mix', weight: 1, general: true });
@@ -346,6 +388,12 @@
       return hit ? hit.name : '';
     },
     readings: () => defs.flatMap((d) => readingsOf(d)),
+    // What a story with verb blanks offers: the fill-in, or its comprehension questions.
+    READ_ACTIVITIES: [
+      { id: 'verbs', name: 'completa los verbos' },
+      { id: 'questions', name: 'preguntas de comprensión' },
+    ],
     parseReading,
+    BLANK_TENSES,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

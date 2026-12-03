@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const D = (root.Drill = root.Drill || {});
-  const { parse, words, vocabItems, conj } = D.lessonKit;
+  const { parse, words, vocabItems, conj, storyItems } = D.lessonKit;
 
   // Descubre 3, Lección 3: La vida diaria. Vocabulary from the lesson's Contextos (en casa, de compras,
   // expresiones, la vida diaria); Estructuras 3.1 the preterite, 3.2 the imperfect, 3.3 preterite vs. imperfect.
@@ -84,6 +84,19 @@
 
   const list = GROUPS.flatMap((g) => words(g.id, g.text));
 
+  // La leyenda del espantapájaros, the short film the class watched, as the class worksheet gives it. Every verb the
+  // worksheet leaves blank is a blank here: ((answer / also accepted|hint|tense|why)), tense one of pret imp part
+  // plusc subj. The reading shows it whole or as a fill-in; the lesson drills each blank in its sentence.
+  const ESPANTAPAJAROS = `((Había|haber|imp|"Había una vez" opens a story: it sets the scene)) una vez un [[espantapájaros|scarecrow]] que no ((tenía|tener|imp|describes his situation, not an event)) amigos. ((Trabajaba|trabajar|imp|background: what his life was like)) en un campo de [[trigo|wheat]]. No ((era|ser|imp|description of the job)) un trabajo difícil, pero sí, muy solitario. Sin nadie con quien hablar, sus días y sus noches se ((hacían|hacer|imp|description of how every day felt)) eternas. Lo único que ((podía|poder|imp|ability in general, over a long time)) hacer era mirar los pájaros. Cada vez que ((pasaban|pasar|imp|"cada vez que" means it happened over and over)), él los ((saludaba|saludar|imp|repeated action: every time they passed)). Pero ellos nunca ((respondían|responder|imp|"nunca" over a long stretch: a habit)). Era como si le ((tuvieran / tuviesen|tener|subj|"como si" always takes the imperfect subjunctive)) miedo. Un día el espantapájaros ((hizo|hacer|pret|"un día" marks one specific event)) algo que ((estaba|estar|imp|describes a state: it was forbidden)) prohibido. Les ((ofreció|ofrecer|pret|one completed action)) unas [[semillas|seeds]]. Pero aun así, ellos no ((quisieron|querer|pret|"no quisieron" means they refused, on that occasion)) saber nada. El espantapájaros se ((preguntaba / preguntó|preguntar|imp|ongoing state of mind in the background; "preguntó" is also accepted)) por qué nadie ((quería|querer|imp|a wish or attitude, not an event)) ser su amigo.
+
+Así ((pasó|pasar|pret|a closed stretch of time, "hasta que" ends it)) el tiempo hasta que una noche fría ((cayó|caer|pret|"una noche": one sudden event that moves the story)) a sus pies un [[cuervo ciego|blind crow]]. El cuervo ((estaba|estar|imp|describes his condition)) [[tiritando|shivering]] y hambriento; el espantapájaros ((decidió|decidir|pret|a decision made at one moment)) cuidar de él. Tras varios días el cuervo ciego ((mejoró|mejorar|pret|a completed change)). Antes de [[despedirse|saying goodbye]], el espantapájaros le ((preguntó|preguntar|pret|one completed action in the story)) por qué los pájaros nunca ((querían|querer|imp|a general attitude, "nunca": habitual)) hacerse amigos de los espantapájaros y el cuervo le ((explicó|explicar|pret|one completed action in the story)) que el trabajo de los espantapájaros ((era|ser|imp|description: what the job was)) [[asustar|to scare]] a los pobres pájaros que sólo ((querían|querer|imp|what they wanted in general: a state)) comer; ((eran|ser|imp|description of what scarecrows were like)) unos seres [[malvados|evil]] y [[despreciables|despicable]]. Unos monstruos. ((Ofendido|ofender, past participle|part|the participle works as an adjective: "offended")), el espantapájaros le ((explicó|explicar|pret|one completed action in the story)) que él no ((era|ser|imp|description of who he was)) malo a pesar de ser un espantapájaros.
+
+Una vez más, el espantapájaros se ((quedó|quedar|pret|a change of state at one moment: he ended up alone)) sin amigos. Esa misma noche ((decidió|decidir|pret|"esa misma noche": a decision at one moment)) cambiar su vida. ((Despertó|despertar|pret|a sequence of completed actions)) a su [[amo|master]] y le ((dijo|decir|pret|a sequence of completed actions)) que ((quería|querer|imp|a wish reported in the past)) otro [[oficio|trade; job]], que ya no ((quería|querer|imp|a wish reported in the past)) asustar más a los pájaros. ((Aterrorizado|aterrorizar, past participle|part|the participle works as an adjective: "terrified")), el amo ((despertó|despertar|pret|one completed action)) a todos los vecinos. Les ((contó|contar|pret|one completed action)) que su espantapájaros ((había cobrado|cobrar, haber + participle|plusc|it had happened before he told them: past before the past)) vida y que esto sólo ((podía|poder|imp|an opinion about what was possible, not an event)) ser obra del diablo. Cerca del [[molino|mill]] ((estaba|estar|imp|location: where something was)) el cuervo ciego. Sus compañeros le ((explicaron|explicar|pret|one completed action)) que los vecinos de la [[aldea|village]] ((estaban|estar|imp|"estaban quemando": an action in progress at that moment)) quemando un molino donde se ((intentaba|intentar|imp|an action in progress at that moment)) esconder un espantapájaros con una [[bufanda|scarf]] muy larga. El cuervo ciego entonces les ((explicó|explicar|pret|"entonces": the next completed action)) que ése era el espantapájaros bueno, el que le ((había salvado|salvar, haber + participle|plusc|he had saved him earlier: past before the past)) la vida. [[Conmocionados|Shocked]] por la historia, los cuervos ((quisieron|querer|pret|"quisieron" means they tried, on that occasion)) salvar al espantapájaros. Pero ((era|ser|imp|describes the situation: it was too late)) demasiado tarde, y ya no ((pudieron / podían|poder|pret|"no pudieron" means they failed; "podían" is also accepted)) hacer nada.
+
+El espantapájaros ((murió|morir|pret|one completed event)) quemado. Los cuervos ((esperaron|esperar|pret|a closed stretch of time: until dawn)) hasta el [[amanecer|dawn]] y cuando no ((había|haber|imp|describes the scene: there were no flames)) [[llamas|flames]], se ((acercaron|acercar|pret|a sequence of completed actions)) a los restos del molino, ((cogieron|coger|pret|a sequence of completed actions)) las [[cenizas|ashes]] del espantapájaros, y ((volaron|volar|pret|a sequence of completed actions)) alto, muy alto. Y desde lo más alto, ((esparcieron|esparcir|pret|one completed action)) las cenizas por el aire. El viento ((llevó|llevar|pret|one completed action)) las cenizas por toda la [[comarca|region]]. Las cenizas ((volaron / volaban|volar|pret|a completed action in the story; "volaban" is also accepted)) junto con todos los pájaros y de esta manera el espantapájaros nunca ((volvió|volver|pret|"nunca volvió a": the result, seen as complete)) a estar solo, porque sus cenizas, ahora, volaban con sus nuevos amigos.
+
+Y en recuerdo de la trágica muerte del espantapájaros, el cuervo ciego y todos sus compañeros ((decidieron|decidir|pret|a decision at one moment)) vestir de [[luto|mourning]]. Y por eso, desde entonces, en memoria del espantapájaros, todos los cuervos son negros.`;
+
   const q = (kind, text, options, extra) => ({ kind, q: text, options, ...extra });
   const tf = (text, isTrue, why) => q('tf', text, ['cierto', 'falso'], { why, fixed: true, correct: isTrue ? 0 : 1 });
 
@@ -96,10 +109,10 @@
       { id: 'contexto', name: 'en contexto', example: 'quiero un ___ (refund)' },
       { id: 'preterito', name: 'el pretérito', example: 'barrí, hirvió, trajeron' },
       { id: 'imperfecto', name: 'el imperfecto', example: 'solía, íbamos, era' },
-      { id: 'pret-imp', name: 'pretérito o imperfecto', example: 'barría cuando sonó el timbre' },
+      { id: 'pret-imp', name: 'pretérito o imperfecto', example: 'yo ___ (barrer) cuando sonó el timbre' },
       { id: 'sentido', name: 'cambian de sentido', example: 'conocí · conocía, supe · sabía' },
       { id: 'traduccion', name: 'traducción', example: 'I used to get up early' },
-      { id: 'espantapajaros', name: 'el espantapájaros', example: 'había una vez · cayó un cuervo' },
+      { id: 'espantapajaros', name: 'el espantapájaros', example: 'una noche fría ___ (caer) un cuervo', section: 'story' },
     ],
     groups: GROUPS.map(({ id, name, example }) => ({ id, name, example })),
     build: () => [
@@ -208,41 +221,41 @@
       `),
 
       ...parse('D3.3', 'pret-imp', `
-        c | Yo ___ la escalera cuando sonó el timbre. | barría / barrí / barro / barreré | acción en curso interrumpida: imperfecto
-        c | Yo barría la escalera cuando ___ el timbre. | sonó / sonaba / suena / sonará | la interrupción: pretérito
-        c | Mientras mi padre cocinaba, mi madre ___ la mesa. | ponía / puso / pone / pondrá | mientras + dos acciones simultáneas: imperfecto
-        c | De niña, ___ al supermercado con mi abuela todos los sábados. | iba / fui / voy / iré | todos los sábados (hábito): imperfecto
-        c | El sábado pasado ___ al supermercado con mi abuela. | fui / iba / voy / vaya | una vez, completa: pretérito
-        c | ___ las once de la noche cuando por fin terminamos la limpieza. | Eran / Fueron / Son / Serán | la hora en el pasado: imperfecto
-        c | Cuando era joven, mi abuelo ___ en una fábrica. | trabajaba / trabajó / trabaja / trabaje | situación de fondo: imperfecto
-        c | Mi abuelo ___ en esa fábrica durante cuarenta años. | trabajó / trabajaba / trabaja / trabajara | período cerrado (durante 40 años): pretérito
-        c | De repente, ___ la luz. | se fue / se iba / se va / se vaya | de repente: pretérito
-        c | En aquel entonces la gente no ___ tarjetas de crédito. | usaba / usó / usa / usará | en aquel entonces: imperfecto
-        c | Ayer ___ tres horas en el centro comercial. | estuve / estaba / estoy / estaré | duración cerrada: pretérito
-        c | ___ mucho frío, así que encendí la calefacción. | Hacía / Hizo / Hace / Hará | descripción del tiempo: imperfecto
-        c | Cuando ___ al probador, vi que la camisa tenía un agujero. | entré / entraba / entro / entraré | acción puntual: pretérito
-        c | La tienda ___ cerrada cuando llegamos. | estaba / estuvo / está / esté | descripción: imperfecto
-        c | Anoche ___ las ventanas, apagué la luz y me acosté. | cerré / cerraba / cierro / cerraré | serie de acciones completas: pretérito
-        c | Mi madre siempre ___ que la limpieza es importante. | decía / dijo / dice / diga | siempre (hábito): imperfecto
-        c | Ese día mi madre ___: «Hoy no limpiamos». | dijo / decía / dice / diga | un momento concreto: pretérito
-        c | Cuando ___ diez años, aprendí a cocinar. | tenía / tuve / tengo / tenga | la edad: imperfecto
-        c | ___ diez años el lunes pasado. (cumplir) | Cumplí / Cumplía / Cumplo / Cumpliré | el cambio en un momento: pretérito
-        c | Los niños ___ en el balcón cuando empezó a llover. | jugaban / jugaron / juegan / jueguen | acción en progreso: imperfecto
-        c | Empezó a llover y los niños ___ enseguida. | entraron / entraban / entran / entren | reacción puntual: pretérito
-        c | Yo no ___ que la tienda cerraba a las seis. | sabía / supe / sé / sepa | estado mental de fondo: imperfecto
-        c | Por casualidad ___ un billete de veinte dólares en la calle. | encontré / encontraba / encuentro / encontrara | por casualidad, una vez: pretérito
-        c | Antes, a menudo ___ la cena juntos. | preparábamos / preparamos / prepararemos / preparemos | antes + a menudo: imperfecto
-        c | La casa ___ grande y tenía un jardín precioso. | era / fue / es / será | descripción: imperfecto
-        c | Estábamos cenando cuando ___ el teléfono. | sonó / sonaba / suena / sonará | interrupción: pretérito
-        c | El vendedor me ___ un descuento en el acto. | dio / daba / da / dé | en el acto: pretérito
-        c | Mientras yo ___ el polvo, mi hermano pasaba la aspiradora. | quitaba / quité / quito / quite | mientras: imperfecto
-        c | Ayer ___ a las siete, me duché y salí. | me levanté / me levantaba / me levanto / me levante | secuencia: pretérito
-        c | Antes yo casi nunca ___ el desayuno. | tomaba / tomé / tomo / tome | casi nunca (hábito): imperfecto
-        c | La semana pasada ___ que devolver tres cosas. | tuve / tenía / tengo / tenga | obligación cumplida: pretérito
-        c | ¿Qué hora ___ cuando llegaste a casa? | era / fue / es / será | la hora: imperfecto
-        c | Cuando yo trabajaba allí, el horario de la tienda ___ de nueve a cinco. | era / fue / es / será | descripción en el pasado: imperfecto
-        c | Ayer me ___ la cabeza todo el día. | dolió / dolía / duele / duela | todo el día (período cerrado): pretérito
-        c | Cuando era pequeño, siempre me ___ la cabeza. | dolía / dolió / duele / duela | siempre: imperfecto
+        g | Yo ___ (barrer) la escalera cuando sonó el timbre. | barría | acción en curso interrumpida: imperfecto
+        g | Yo barría la escalera cuando ___ (sonar) el timbre. | sonó | la interrupción: pretérito
+        g | Mientras mi padre cocinaba, mi madre ___ (poner) la mesa. | ponía | mientras + dos acciones simultáneas: imperfecto
+        g | De niña, ___ (ir) al supermercado con mi abuela todos los sábados. | iba | todos los sábados (hábito): imperfecto
+        g | El sábado pasado ___ (ir) al supermercado con mi abuela. | fui | una vez, completa: pretérito
+        g | ___ (ser) las once de la noche cuando por fin terminamos la limpieza. | Eran | la hora en el pasado: imperfecto
+        g | Cuando era joven, mi abuelo ___ (trabajar) en una fábrica. | trabajaba | situación de fondo: imperfecto
+        g | Mi abuelo ___ (trabajar) en esa fábrica durante cuarenta años. | trabajó | período cerrado (durante 40 años): pretérito
+        g | De repente, ___ (irse) la luz. | se fue | de repente: pretérito
+        g | En aquel entonces la gente no ___ (usar) tarjetas de crédito. | usaba | en aquel entonces: imperfecto
+        g | Ayer ___ (estar) tres horas en el centro comercial. | estuve | duración cerrada: pretérito
+        g | ___ (hacer) mucho frío, así que encendí la calefacción. | Hacía | descripción del tiempo: imperfecto
+        g | Cuando ___ (entrar) al probador, vi que la camisa tenía un agujero. | entré | acción puntual: pretérito
+        g | La tienda ___ (estar) cerrada cuando llegamos. | estaba | descripción: imperfecto
+        g | Anoche ___ (cerrar) las ventanas, apagué la luz y me acosté. | cerré | serie de acciones completas: pretérito
+        g | Mi madre siempre ___ (decir) que la limpieza es importante. | decía | siempre (hábito): imperfecto
+        g | Ese día mi madre ___ (decir): «Hoy no limpiamos». | dijo | un momento concreto: pretérito
+        g | Cuando ___ (tener) diez años, aprendí a cocinar. | tenía | la edad: imperfecto
+        g | ___ (cumplir) diez años el lunes pasado. | Cumplí | el cambio en un momento: pretérito
+        g | Los niños ___ (jugar) en el balcón cuando empezó a llover. | jugaban | acción en progreso: imperfecto
+        g | Empezó a llover y los niños ___ (entrar) enseguida. | entraron | reacción puntual: pretérito
+        g | Yo no ___ (saber) que la tienda cerraba a las seis. | sabía | estado mental de fondo: imperfecto
+        g | Por casualidad ___ (encontrar) un billete de veinte dólares en la calle. | encontré | por casualidad, una vez: pretérito
+        g | Antes, a menudo ___ (preparar) la cena juntos. | preparábamos | antes + a menudo: imperfecto
+        g | La casa ___ (ser) grande y tenía un jardín precioso. | era | descripción: imperfecto
+        g | Estábamos cenando cuando ___ (sonar) el teléfono. | sonó | interrupción: pretérito
+        g | El vendedor me ___ (dar) un descuento en el acto. | dio | en el acto: pretérito
+        g | Mientras yo ___ (quitar) el polvo, mi hermano pasaba la aspiradora. | quitaba | mientras: imperfecto
+        g | Ayer ___ (levantarse) a las siete, me duché y salí. | me levanté | secuencia: pretérito
+        g | Antes yo casi nunca ___ (tomar) el desayuno. | tomaba | casi nunca (hábito): imperfecto
+        g | La semana pasada ___ (tener) que devolver tres cosas. | tuve | obligación cumplida: pretérito
+        g | ¿Qué hora ___ (ser) cuando llegaste a casa? | era | la hora: imperfecto
+        g | Cuando yo trabajaba allí, el horario de la tienda ___ (ser) de nueve a cinco. | era | descripción en el pasado: imperfecto
+        g | Ayer me ___ (doler) la cabeza todo el día. | dolió | todo el día (período cerrado): pretérito
+        g | Cuando era pequeño, siempre me ___ (doler) la cabeza. | dolía | siempre: imperfecto
         g | Mi hermano ___ (dormir) cuando yo llegué. | dormía | acción en progreso: imperfecto
         g | Cuando ___ (llegar, yo), mi hermano dormía. | llegué | la acción que interrumpe: pretérito
         g | Todos los días mi abuela ___ (barrer) el patio. | barría | todos los días: imperfecto
@@ -298,90 +311,7 @@
         t | He paid in cash. | Pagó en efectivo. / Él pagó en efectivo. | en efectivo
         t | We were tired, so we went to bed early. | Estábamos cansados, así que nos acostamos temprano. / Estábamos cansadas, así que nos acostamos temprano. | estado (imp.) + acción (pret.)
       `),
-      // La leyenda del espantapájaros (cortometraje): every verb of the class worksheet, in story order, plus why.
-      ...parse('D3.3', 'espantapajaros', `
-        g | ___ (haber) una vez un espantapájaros que no tenía amigos. | Había | había una vez: el comienzo de un cuento, imperfecto
-        g | Había una vez un espantapájaros que no ___ (tener) amigos. | tenía | descripción de su situación: imperfecto
-        g | ___ (trabajar) en un campo de trigo. | Trabajaba | situación de fondo: imperfecto
-        g | No ___ (ser) un trabajo difícil, pero sí, muy solitario. | era | descripción: imperfecto
-        g | Sin nadie con quien hablar, sus días y sus noches se ___ (hacer) eternas. | hacían | descripción que se repetía: imperfecto
-        g | Lo único que ___ (poder) hacer era mirar los pájaros. | podía | capacidad en general: imperfecto
-        g | Cada vez que ___ (pasar) los pájaros, él los saludaba. | pasaban | cada vez que (hábito): imperfecto
-        g | Cada vez que pasaban, él los ___ (saludar). | saludaba | cada vez que (hábito): imperfecto
-        g | Pero ellos nunca ___ (responder). | respondían | nunca, acción repetida: imperfecto
-        g | Era como si le ___ (tener) miedo. | tuvieran / tuviesen | como si + imperfecto de subjuntivo (ni pretérito ni imperfecto)
-        g | Un día el espantapájaros ___ (hacer) algo que estaba prohibido. | hizo | un día: acción concreta, pretérito
-        g | Un día el espantapájaros hizo algo que ___ (estar) prohibido. | estaba | descripción (estado): imperfecto
-        g | Les ___ (ofrecer) unas semillas. | ofreció | acción completa: pretérito
-        g | Pero aun así, ellos no ___ (querer) saber nada. | quisieron | no querer en pretérito = to refuse
-        g | El espantapájaros se ___ (preguntar) por qué nadie quería ser su amigo. | preguntaba / preguntó | se preguntaba: estado mental de fondo (imperfecto); se preguntó también se acepta
-        g | El espantapájaros se preguntaba por qué nadie ___ (querer) ser su amigo. | quería | deseo / estado: imperfecto
-        g | Así ___ (pasar) el tiempo hasta que una noche fría cayó a sus pies un cuervo ciego. | pasó | período cerrado (hasta que…): pretérito
-        g | Una noche fría ___ (caer) a sus pies un cuervo ciego. | cayó | una noche: evento puntual, pretérito
-        g | El cuervo ___ (estar) tiritando y hambriento. | estaba | descripción / estado: imperfecto
-        g | El cuervo estaba tiritando y hambriento; el espantapájaros ___ (decidir) cuidar de él. | decidió | decisión en un momento: pretérito
-        g | Tras varios días el cuervo ciego ___ (mejorar). | mejoró | cambio completo: pretérito
-        g | Antes de despedirse, el espantapájaros le ___ (preguntar) por qué los pájaros nunca querían ser sus amigos. | preguntó | acción completa: pretérito
-        g | Le preguntó por qué los pájaros nunca ___ (querer) hacerse amigos de los espantapájaros. | querían | nunca, actitud habitual: imperfecto
-        g | El cuervo le ___ (explicar) que el trabajo de los espantapájaros era asustar a los pájaros. | explicó | acción completa: pretérito
-        g | El cuervo le explicó que el trabajo de los espantapájaros ___ (ser) asustar a los pobres pájaros. | era | descripción: imperfecto
-        g | …asustar a los pobres pájaros que sólo ___ (querer) comer. | querían | deseo / estado: imperfecto
-        g | ___ (ser) unos seres malvados y despreciables. Unos monstruos. | Eran | descripción: imperfecto
-        g | ___ (ofender, participio), el espantapájaros le explicó que él no era malo. | Ofendido | participio como adjetivo: ofendido
-        g | Ofendido, el espantapájaros le ___ (explicar) que él no era malo. | explicó | acción completa: pretérito
-        g | El espantapájaros le explicó que él no ___ (ser) malo a pesar de ser un espantapájaros. | era | descripción: imperfecto
-        g | Una vez más, el espantapájaros se ___ (quedar) sin amigos. | quedó | cambio de estado en un momento: pretérito
-        g | Esa misma noche ___ (decidir) cambiar su vida. | decidió | esa noche, decisión: pretérito
-        g | ___ (despertar) a su amo y le dijo que quería otro oficio. | Despertó | acción completa: pretérito
-        g | Despertó a su amo y le ___ (decir) que quería otro oficio. | dijo | acción completa: pretérito
-        g | Le dijo que ___ (querer) otro oficio. | quería | deseo (estilo indirecto): imperfecto
-        g | Le dijo que ya no ___ (querer) asustar más a los pájaros. | quería | deseo (estilo indirecto): imperfecto
-        g | ___ (aterrorizar, participio), el amo despertó a todos los vecinos. | Aterrorizado | participio como adjetivo: aterrorizado
-        g | Aterrorizado, el amo ___ (despertar) a todos los vecinos. | despertó | acción completa: pretérito
-        g | Les ___ (contar) que su espantapájaros había cobrado vida. | contó | acción completa: pretérito
-        g | Les contó que su espantapájaros ___ (cobrar, haber + participio) vida. | había cobrado | antes de otro pasado: pluscuamperfecto
-        g | …y que esto sólo ___ (poder) ser obra del diablo. | podía | posibilidad / opinión: imperfecto
-        g | Cerca del molino ___ (estar) el cuervo ciego. | estaba | ubicación / descripción: imperfecto
-        g | Sus compañeros le ___ (explicar) que los vecinos estaban quemando un molino. | explicaron | acción completa: pretérito
-        g | Le explicaron que los vecinos de la aldea ___ (estar) quemando un molino. | estaban | acción en progreso: imperfecto (estaban + gerundio)
-        g | …un molino donde se ___ (intentar) esconder un espantapájaros con una bufanda muy larga. | intentaba | acción en progreso: imperfecto
-        g | El cuervo ciego entonces les ___ (explicar) que ése era el espantapájaros bueno. | explicó | entonces, acción completa: pretérito
-        g | …ése era el espantapájaros bueno, el que le ___ (salvar, haber + participio) la vida. | había salvado | antes de otro pasado: pluscuamperfecto
-        g | Conmocionados por la historia, los cuervos ___ (querer) salvar al espantapájaros. | quisieron | querer en pretérito = to try
-        g | Pero ___ (ser) demasiado tarde. | era | descripción de la situación: imperfecto
-        g | Pero era demasiado tarde, y ya no ___ (poder) hacer nada. | pudieron / podían | no poder en pretérito = to fail (pudieron); podían también se acepta
-        g | El espantapájaros ___ (morir) quemado. | murió | evento completo: pretérito
-        g | Los cuervos ___ (esperar) hasta el amanecer. | esperaron | hasta el amanecer, período cerrado: pretérito
-        g | Cuando no ___ (haber) llamas, se acercaron a los restos del molino. | había | descripción: imperfecto
-        g | Cuando no había llamas, se ___ (acercar) a los restos del molino. | acercaron | serie de acciones: pretérito
-        g | Se acercaron a los restos del molino, ___ (coger) las cenizas del espantapájaros… | cogieron | serie de acciones: pretérito
-        g | …cogieron las cenizas del espantapájaros, y ___ (volar) alto, muy alto. | volaron | serie de acciones: pretérito
-        g | Y desde lo más alto, ___ (esparcir) las cenizas por el aire. | esparcieron | acción completa: pretérito
-        g | El viento ___ (llevar) las cenizas por toda la comarca. | llevó | acción completa: pretérito
-        g | Las cenizas ___ (volar) junto con todos los pájaros. | volaron / volaban | acción completa (volaron); volaban también se acepta
-        g | De esta manera el espantapájaros nunca ___ (volver) a estar solo. | volvió | nunca volvió a…: resultado completo, pretérito
-        g | El cuervo ciego y todos sus compañeros ___ (decidir) vestir de luto. | decidieron | decisión: pretérito
-        c | «Había una vez un espantapájaros…». ¿Por qué imperfecto? | Presenta el escenario del cuento. / Es una acción que interrumpe. / Pasó una sola vez y terminó. / Es una serie de acciones. | había una vez: el escenario, imperfecto
-        c | «Cada vez que pasaban, él los saludaba». ¿Qué expresa el imperfecto? | una acción que se repetía / una acción que pasó una vez / una interrupción / el final de la historia | hábito: imperfecto
-        c | «Un día el espantapájaros hizo algo que estaba prohibido». ¿Por qué «hizo» en pretérito? | «Un día» marca un momento concreto. / Es una costumbre. / Describe al espantapájaros. / Es una acción en progreso. | un día: pretérito
-        c | «Ellos no quisieron saber nada». ¿Qué significa «no quisieron»? | se negaron (refused) / no tenían ganas en general / no sabían / no pudieron | no querer en pretérito = to refuse
-        c | «Una noche fría cayó a sus pies un cuervo ciego». ¿Por qué «cayó»? | Es un evento que pasó y terminó. / Describe la noche. / Es un hábito. / Es la hora. | evento puntual: pretérito
-        c | «El cuervo estaba tiritando y hambriento». ¿Qué expresa «estaba»? | el estado del cuervo (descripción) / una acción completa / una acción repetida / una interrupción | estado / descripción: imperfecto
-        c | Una noche fría ___ a sus pies un cuervo ciego. | cayó / caía / cae / caerá | evento puntual: pretérito
-        c | El cuervo ___ tiritando y hambriento. | estaba / estuvo / está / estará | descripción: imperfecto
-        c | Tras varios días el cuervo ciego ___. | mejoró / mejoraba / mejora / mejorará | cambio completo: pretérito
-        c | Los espantapájaros ___ unos seres malvados, según el cuervo. | eran / fueron / son / serán | descripción: imperfecto
-        c | «Los cuervos quisieron salvar al espantapájaros». ¿Qué significa «quisieron» aquí? | intentaron (tried) / se negaron / tenían ganas en general / supieron | querer en pretérito = to try
-        c | «Ya no pudieron hacer nada». ¿Qué significa «no pudieron»? | No lo lograron (failed). / No tenían permiso. / No querían. / No sabían. | no poder en pretérito = to fail
-        c | Los vecinos ___ quemando un molino cuando llegaron los cuervos. | estaban / estuvieron / están / estarán | acción en progreso: imperfecto
-        c | «El que le había salvado la vida». ¿Por qué «había salvado»? | Pasó antes de otra acción pasada. / Es un hábito. / Es una descripción. / Pasa ahora. | pluscuamperfecto: pasado antes del pasado
-        c | Le dijo a su amo que ya no ___ asustar más a los pájaros. | quería / quiso / quiere / querrá | deseo en estilo indirecto: imperfecto
-        c | Pero ___ demasiado tarde. | era / fue / es / será | descripción de la situación: imperfecto
-        c | Los cuervos ___ hasta el amanecer. | esperaron / esperaban / esperan / esperarán | período cerrado (hasta): pretérito
-        c | Cuando no ___ llamas, se acercaron a los restos del molino. | había / hubo / hay / habrá | descripción: imperfecto
-        c | Se acercaron al molino, cogieron las cenizas y ___ alto, muy alto. | volaron / volaban / vuelan / volarán | serie de acciones completas: pretérito
-        c | ¿Por qué todos los cuervos son negros, según la leyenda? | Visten de luto por el espantapájaros. / Se quemaron en el molino. / Las cenizas los mancharon. / Siempre lo fueron. | decidieron vestir de luto
-      `),
+      ...storyItems('D3.3', 'espantapajaros', ESPANTAPAJAROS),
     ],
     readings: [
       {
@@ -452,28 +382,8 @@ Hoy mi abuela vive en la ciudad y tiene de todo, pero dice que a veces echa de m
         id: 'espantapajaros',
         title: 'La leyenda del espantapájaros',
         tag: 'cuento',
-        text: `{{Había|t1}} una vez un [[espantapájaros|scarecrow]] que no tenía amigos. Trabajaba en un campo de [[trigo|wheat]]. No era un trabajo difícil, pero sí, muy solitario. Sin nadie con quien hablar, sus días y sus noches se hacían eternas. Lo único que podía hacer era mirar los pájaros. Cada vez que pasaban, él los {{saludaba|t2}}. Pero ellos nunca respondían. Era como si le tuvieran miedo. Un día el espantapájaros {{hizo|t3}} algo que estaba prohibido. Les ofreció unas [[semillas|seeds]]. Pero aun así, ellos no {{quisieron|t4}} saber nada. El espantapájaros se preguntaba por qué nadie quería ser su amigo.
-
-Así pasó el tiempo hasta que una noche fría {{cayó|t5}} a sus pies un [[cuervo ciego|blind crow]]. El cuervo {{estaba|t6}} [[tiritando|shivering]] y hambriento; el espantapájaros decidió cuidar de él. Tras varios días el cuervo ciego mejoró. Antes de [[despedirse|saying goodbye]], el espantapájaros le preguntó por qué los pájaros nunca querían hacerse amigos de los espantapájaros, y el cuervo le explicó que el trabajo de los espantapájaros era [[asustar|to scare]] a los pobres pájaros que sólo querían comer; eran unos seres [[malvados|evil]] y [[despreciables|despicable]]. Unos monstruos. Ofendido, el espantapájaros le explicó que él no era malo a pesar de ser un espantapájaros.
-
-Una vez más, el espantapájaros se quedó sin amigos. Esa misma noche decidió cambiar su vida. Despertó a su [[amo|master]] y le dijo que {{quería|t7}} otro [[oficio|trade; job]], que ya no quería asustar más a los pájaros. Aterrorizado, el amo despertó a todos los vecinos. Les contó que su espantapájaros {{había cobrado vida|t8}} y que esto sólo podía ser obra del diablo. Cerca del [[molino|mill]] estaba el cuervo ciego. Sus compañeros le explicaron que los vecinos de la [[aldea|village]] {{estaban quemando|t9}} un molino donde se intentaba esconder un espantapájaros con una [[bufanda|scarf]] muy larga. El cuervo ciego entonces les explicó que ése era el espantapájaros bueno, el que le había salvado la vida. [[Conmocionados|Shocked]] por la historia, los cuervos {{quisieron|t10}} salvar al espantapájaros. Pero era demasiado tarde, y ya no {{pudieron|t11}} hacer nada.
-
-El espantapájaros murió quemado. Los cuervos esperaron hasta el [[amanecer|dawn]] y cuando no había [[llamas|flames]], se acercaron a los restos del molino, [[cogieron|grabbed]] las [[cenizas|ashes]] del espantapájaros, y {{volaron|t12}} alto, muy alto. Y desde lo más alto, [[esparcieron|scattered]] las cenizas por el aire. El viento llevó las cenizas por toda la [[comarca|region]]. Las cenizas volaron junto con todos los pájaros y de esta manera el espantapájaros nunca volvió a estar solo, porque sus cenizas, ahora, volaban con sus nuevos amigos.
-
-Y en recuerdo de la trágica muerte del espantapájaros, el cuervo ciego y todos sus compañeros decidieron vestir de [[luto|mourning]]. Y por eso, desde entonces, en memoria del espantapájaros, todos los cuervos son negros.`,
+        text: ESPANTAPAJAROS,
         questions: [
-          q('tiempo', '«Había una vez…». ¿Por qué imperfecto?', ['Presenta el escenario del cuento.', 'Es una acción que interrumpe.', 'Es una acción completa.', 'Pasó de repente.'], { ref: 't1', why: 'había una vez: escenario, imperfecto' }),
-          q('tiempo', '«Cada vez que pasaban, él los saludaba». ¿Qué expresa «saludaba»?', ['una acción que se repetía', 'una acción que pasó una vez', 'una interrupción', 'el final de la historia'], { ref: 't2', why: 'cada vez que: hábito, imperfecto' }),
-          q('tiempo', '«Un día el espantapájaros hizo algo…». ¿Por qué pretérito?', ['«Un día» marca un momento concreto.', 'Es una costumbre.', 'Describe al espantapájaros.', 'Es una acción en progreso.'], { ref: 't3', why: 'un día: pretérito' }),
-          q('tiempo', '«Ellos no quisieron saber nada». ¿Qué significa?', ['Se negaron (they refused).', 'No tenían ganas en general.', 'No sabían nada.', 'No pudieron.'], { ref: 't4', why: 'no querer en pretérito = to refuse' }),
-          q('tiempo', '«Una noche fría cayó… un cuervo ciego». ¿Por qué «cayó»?', ['Es un evento que pasó y terminó.', 'Describe la noche.', 'Es un hábito.', 'Es la hora.'], { ref: 't5', why: 'evento puntual: pretérito' }),
-          q('tiempo', '«El cuervo estaba tiritando y hambriento». ¿Qué expresa «estaba»?', ['el estado del cuervo (descripción)', 'una acción completa', 'una acción repetida', 'una interrupción'], { ref: 't6', why: 'estado: imperfecto' }),
-          q('tiempo', '«Le dijo que quería otro oficio». ¿Por qué «quería»?', ['Expresa un deseo (estado), no una acción.', 'Es una acción completa.', 'Pasó de repente.', 'Es una serie de acciones.'], { ref: 't7', why: 'deseo: imperfecto' }),
-          q('tiempo', '«Su espantapájaros había cobrado vida». ¿Por qué pluscuamperfecto?', ['Pasó antes de que el amo lo contara.', 'Es una costumbre.', 'Es una descripción.', 'Pasa ahora.'], { ref: 't8', why: 'pasado antes del pasado' }),
-          q('tiempo', '«Los vecinos estaban quemando un molino». ¿Qué expresa?', ['una acción en progreso', 'una acción terminada', 'un hábito', 'una orden'], { ref: 't9', why: 'estaban + gerundio: en progreso' }),
-          q('tiempo', '«Los cuervos quisieron salvar al espantapájaros». ¿Qué significa «quisieron»?', ['intentaron (tried)', 'se negaron', 'tenían ganas en general', 'supieron'], { ref: 't10', why: 'querer en pretérito = to try' }),
-          q('tiempo', '«Ya no pudieron hacer nada». ¿Qué significa?', ['No lo lograron (they failed).', 'No tenían permiso.', 'No querían.', 'No sabían.'], { ref: 't11', why: 'no poder en pretérito = to fail' }),
-          q('tiempo', '«Se acercaron, cogieron las cenizas y volaron». ¿Por qué pretérito?', ['Es una serie de acciones completas.', 'Son descripciones.', 'Son hábitos.', 'Son acciones en progreso.'], { ref: 't12', why: 'serie de acciones: pretérito' }),
           q('mc', '¿Dónde trabajaba el espantapájaros?', ['en un campo de trigo', 'en un molino', 'en una aldea', 'en un bosque']),
           q('mc', '¿Qué les ofreció a los pájaros?', ['unas semillas', 'una bufanda', 'agua', 'un nido']),
           q('mc', '¿Cómo estaba el cuervo cuando cayó a sus pies?', ['tiritando y hambriento', 'enfadado y cansado', 'contento y sano', 'herido en un ala']),

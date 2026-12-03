@@ -2,7 +2,7 @@
   'use strict';
   const D = (root.Drill = root.Drill || {});
 
-  const KIND_NAMES = { mc: 'comprensión', tf: 'cierto o falso', vocab: 'vocabulario', ref: 'pronombre', tiempo: 'tiempo verbal', gram: 'gramática' };
+  const KIND_NAMES = { mc: 'comprehension', tf: 'true or false', vocab: 'vocabulary', ref: 'pronoun', tiempo: 'verb tense', gram: 'grammar' };
   const CORRECT_DELAY_MS = 950;
   const RING_R = 42;
 
@@ -35,8 +35,10 @@
       }
     }
 
-    function passage(r) {
+    // cloze: verb blanks become inputs (the fill-in); otherwise they read as the story's own words.
+    function passage(r, cloze) {
       const article = node('article', 'passage');
+      let n = 0;
       article.lang = 'es';
       let p = node('p');
       for (const part of D.lessons.parseReading(r.text)) {
@@ -60,6 +62,27 @@
             if (open && motion.on()) G.fromTo(tip, { y: 6, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' });
           });
           p.appendChild(b);
+        } else if (part.type === 'blank') {
+          if (!cloze) {
+            p.appendChild(document.createTextNode(part.text));
+            continue;
+          }
+          const box = node('span', 'blank');
+          box.dataset.i = String(n);
+          const input = node('input', 'blank-in');
+          input.type = 'text';
+          input.autocomplete = 'off';
+          input.spellcheck = false;
+          input.setAttribute('autocapitalize', 'none');
+          input.setAttribute('autocorrect', 'off');
+          input.setAttribute('enterkeyhint', 'go');
+          input.setAttribute('aria-label', `blank ${n + 1}: ${part.hint}`);
+          input.placeholder = part.hint;
+          input.size = Math.max(part.hint.length, part.answers[0].length) + 1;
+          input.readOnly = true;
+          box.append(input, node('span', 'blank-hint', `(${part.hint})`));
+          p.appendChild(box);
+          n += 1;
         } else {
           const m = node('mark', 'ref', part.text);
           m.dataset.ref = part.id;
@@ -83,25 +106,190 @@
       return list;
     }
 
+    // A story with verb blanks opens on its fill-in unless the questions were picked.
+    const activityOf = (r) => (r.blanks && store.state().settings.readActivity !== 'questions' ? 'verbs' : 'questions');
+    const scoreKey = (r) => (activityOf(r) === 'verbs' ? `${r.id}:verbs` : r.id);
+
     function mount(id) {
       clearTimeout(timer);
       const all = D.lessons.readings();
       reading = all.find((r) => r.id === id) || all[0];
       index = 0;
       results = [];
+      const cloze = activityOf(reading) === 'verbs';
       const head = node('header', 'read-head');
-      head.append(node('span', 'read-tag', reading.tag), node('h1', 'read-title', reading.title));
-      const grid = node('div', 'read-grid');
+      head.append(node('span', 'read-tag', D.en(reading.tag)), node('h1', 'read-title', reading.title));
+      if (cloze) head.appendChild(node('p', 'read-sub', 'Type each verb in the past: preterite or imperfect? Press Enter to check.'));
+      const grid = node('div', cloze ? 'read-grid read-cloze' : 'read-grid');
       const quiz = node('aside', 'quiz');
-      quiz.setAttribute('aria-label', 'preguntas');
-      grid.append(passage(reading), quiz);
+      quiz.setAttribute('aria-label', cloze ? 'verb blanks' : 'questions');
+      grid.append(passage(reading, cloze), quiz);
       host.replaceChildren(head, grid);
-      parts = { head, grid, quiz, article: grid.firstChild };
+      parts = { head, grid, quiz, article: grid.firstChild, cloze };
       if (motion.on()) {
         motion.rise([head, ...parts.article.children], 0.05, 0.07);
         motion.rise(quiz, 0.2);
       }
-      question();
+      if (cloze) startBlanks();
+      else question();
+    }
+
+    /* ---------- fill in the verbs ---------- */
+
+    // The blanks in story order, each with its input, its answers, its tense and why.
+    function startBlanks() {
+      const info = D.lessons.parseReading(reading.text).filter((p) => p.type === 'blank');
+      parts.blanks = Array.from(parts.article.querySelectorAll('.blank')).map((box, i) => ({ ...info[i], box, input: box.querySelector('.blank-in') }));
+      parts.blanks.forEach((b, i) => {
+        b.input.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          if (i === index && results[i] === undefined) checkBlank();
+          else if (i === index) nextBlank();
+        });
+        // A finished blank can be tapped to see its tense and why again.
+        b.input.addEventListener('focus', () => {
+          if (results[i] !== undefined && i !== index) showBlank(i);
+        });
+      });
+
+      const card = node('div', 'qcard cloze-card');
+      const top = node('div', 'quiz-top');
+      const bar = node('div', 'cloze-bar');
+      bar.setAttribute('aria-hidden', 'true');
+      bar.appendChild(node('span', 'cloze-fill'));
+      top.append(bar, node('span', 'quiz-n'));
+      const kind = node('p', 'qkind', 'fill in the verbs');
+      const inf = node('h2', 'qtext cloze-verb');
+      inf.lang = 'es';
+      const ask = node('p', 'cloze-ask', 'preterite or imperfect?');
+      const keys = node('div', 'keys cloze-keys');
+      for (const ch of ['á', 'é', 'í', 'ó', 'ú', 'ñ']) {
+        const k = node('button', 'key', ch);
+        k.type = 'button';
+        k.setAttribute('aria-label', ch);
+        // Keep the blank focused while typing an accent.
+        k.addEventListener('mousedown', (e) => e.preventDefault());
+        k.addEventListener('click', () => typeChar(ch));
+        keys.appendChild(k);
+      }
+      const check = node('button', 'btn cloze-check', 'check');
+      check.type = 'button';
+      check.addEventListener('click', () => (results[index] === undefined ? checkBlank() : nextBlank()));
+      const fb = node('div', 'cloze-fb');
+      fb.hidden = true;
+      fb.setAttribute('aria-live', 'polite');
+      card.append(top, kind, inf, ask, keys, check, fb);
+      parts.quiz.replaceChildren(card);
+      parts.card = card;
+      parts.ui = { bar: bar.firstChild, n: top.lastChild, inf, ask, check, fb };
+      goBlank(0);
+    }
+
+    function typeChar(ch) {
+      const b = parts.blanks[index];
+      if (!b || results[index] !== undefined) return;
+      const el = b.input;
+      const start = el.selectionStart == null ? el.value.length : el.selectionStart;
+      const end = el.selectionEnd == null ? el.value.length : el.selectionEnd;
+      el.setRangeText(ch, start, end, 'end');
+      el.focus({ preventScroll: true });
+    }
+
+    function progress() {
+      const done = results.filter((r) => r !== undefined).length;
+      const all = parts.blanks.length;
+      parts.ui.bar.style.transform = `scaleX(${done / all})`;
+      parts.ui.n.textContent = `${Math.min(index + 1, all)} / ${all}`;
+    }
+
+    function goBlank(i) {
+      index = i;
+      const b = parts.blanks[i];
+      for (const x of parts.blanks) x.box.classList.toggle('now', x === b);
+      b.input.readOnly = false;
+      b.input.focus({ preventScroll: true });
+      b.box.scrollIntoView({ block: 'center', behavior: motion.on() ? 'smooth' : 'auto' });
+      parts.ui.inf.textContent = b.hint;
+      parts.ui.ask.hidden = false;
+      parts.ui.check.textContent = 'check';
+      // What shows under the card now is the blank just answered.
+      parts.ui.fb.dataset.prev = 'true';
+      progress();
+      if (motion.on()) motion.rise(parts.ui.inf, 0);
+    }
+
+    // The tense and why of a blank, under the card.
+    function showBlank(i, typed) {
+      const b = parts.blanks[i];
+      const ok = results[i];
+      const fb = parts.ui.fb;
+      fb.replaceChildren();
+      fb.dataset.state = ok ? 'right' : 'wrong';
+      fb.dataset.prev = 'false';
+      const head = node('p', 'cloze-res');
+      head.append(node('span', 'cloze-mark', ok ? 'right' : 'not quite'), node('span', 'cloze-tense', D.lessons.BLANK_TENSES[b.tense] || b.tense));
+      const ans = node('p', 'cloze-ans');
+      ans.lang = 'es';
+      if (!ok && typed) ans.append(node('s', 'cloze-typed', typed), document.createTextNode(' → '));
+      ans.append(node('b', null, b.answers.join(' / ')));
+      fb.append(head, ans, node('p', 'cloze-why', b.why));
+      fb.hidden = false;
+    }
+
+    function checkBlank() {
+      const b = parts.blanks[index];
+      const typed = b.input.value.trim();
+      if (!typed) {
+        b.input.focus({ preventScroll: true });
+        return;
+      }
+      const strict = store.state().settings.strictAccents;
+      let hit = null;
+      for (const a of b.answers) {
+        const res = D.normalize.check(typed, a);
+        if (D.normalize.passes(res.result, strict)) {
+          hit = a;
+          break;
+        }
+      }
+      const ok = hit !== null;
+      results[index] = ok;
+      store.record(`verbs:${reading.id}:${index}`, ok, Date.now());
+      total += 1;
+      if (ok) right += 1;
+      streak = ok ? streak + 1 : 0;
+      if (streak > best) best = streak;
+      b.input.value = ok ? hit : b.answers[0];
+      b.input.readOnly = true;
+      b.box.dataset.state = ok ? 'right' : 'wrong';
+      if (!ok) b.input.title = `you wrote: ${typed}`;
+      showBlank(index, typed);
+      progress();
+      motion.pop(b.box, 1.15);
+      onAnswer(ok, b.box);
+      announce(ok ? `correct, ${D.lessons.BLANK_TENSES[b.tense]}` : `wrong: ${b.answers[0]}, ${D.lessons.BLANK_TENSES[b.tense]}`);
+      if (ok) {
+        nextBlank();
+        return;
+      }
+      parts.ui.ask.hidden = true;
+      parts.ui.check.textContent = 'next';
+      b.input.focus({ preventScroll: true });
+    }
+
+    function nextBlank() {
+      if (results[index] === undefined) return;
+      parts.blanks[index].box.classList.remove('now');
+      const after = parts.blanks.findIndex((x, j) => j > index && results[j] === undefined);
+      if (after === -1) finishBlanks();
+      else goBlank(after);
+    }
+
+    function finishBlanks() {
+      const missed = parts.blanks.map((b, i) => ({ b, i })).filter(({ i }) => results[i] === false);
+      const of = parts.blanks.length;
+      score(of - missed.length, of, missed.map(({ b }) => ({ q: `${b.hint} · ${D.lessons.BLANK_TENSES[b.tense]}`, a: b.answers[0] })));
     }
 
     function highlight(ref) {
@@ -132,7 +320,7 @@
       text.append(node('span', 'right'), node('span', 'why'));
       const next = node('button', 'next');
       next.type = 'button';
-      next.setAttribute('aria-label', 'siguiente');
+      next.setAttribute('aria-label', 'next');
       next.addEventListener('click', advance);
       fix.append(text, next);
       card.append(choices, fix);
@@ -169,7 +357,7 @@
       motion.pop(dot, 1.6);
       onAnswer(ok, buttons[i]);
       if (ok) {
-        announce('correcto');
+        announce('correct');
         timer = setTimeout(advance, CORRECT_DELAY_MS);
         return;
       }
@@ -177,7 +365,7 @@
       fix.querySelector('.right').textContent = q.options[q.correct];
       fix.querySelector('.why').textContent = q.why || '';
       fix.hidden = false;
-      announce(`incorrecto: ${q.options[q.correct]}`);
+      announce(`wrong: ${q.options[q.correct]}`);
       if (motion.on()) G.fromTo(fix, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' });
       fix.querySelector('.next').focus({ preventScroll: true });
     }
@@ -193,9 +381,14 @@
 
     function finish() {
       highlight(null);
-      const n = results.filter(Boolean).length;
-      const of = reading.questions.length;
-      const saved = { ...scores(), [reading.id]: { r: n, t: of } };
+      const misses = reading.questions.map((q, i) => ({ q, i })).filter(({ i }) => results[i] === false);
+      score(results.filter(Boolean).length, reading.questions.length, misses.map(({ q }) => ({ q: q.q, a: q.options[q.correct] })));
+    }
+
+    // The score ring, what was missed, and again / next story.
+    function score(n, of, misses) {
+      for (const x of parts.blanks || []) x.box.classList.remove('now');
+      const saved = { ...scores(), [scoreKey(reading)]: { r: n, t: of } };
       store.setSetting('scores', saved);
       onScores();
 
@@ -212,31 +405,30 @@
       wrap.append(ring, num);
       box.appendChild(wrap);
 
-      const misses = reading.questions.map((q, i) => ({ q, i })).filter(({ i }) => results[i] === false);
       if (misses.length) {
         const list = node('ul', 'misses');
-        for (const { q } of misses) {
+        for (const m of misses) {
           const li = node('li');
-          li.append(node('span', 'miss-q', q.q), node('span', 'miss-a', q.options[q.correct]));
+          li.append(node('span', 'miss-q', m.q), node('span', 'miss-a', m.a));
           list.appendChild(li);
         }
         box.appendChild(list);
       }
 
       const actions = node('div', 'score-actions');
-      const again = node('button', 'btn btn-ghost', 'otra vez');
+      const again = node('button', 'btn btn-ghost', 'again');
       again.type = 'button';
       again.addEventListener('click', () => mount(reading.id));
       const all = D.lessons.readings();
       const i = all.indexOf(reading);
       const nextR = all[(i + 1) % all.length];
-      const next = node('button', 'btn', 'siguiente lectura');
+      const next = node('button', 'btn', 'next story');
       next.type = 'button';
       next.addEventListener('click', () => onPick(nextR.id));
       actions.append(again, next);
       box.appendChild(actions);
       parts.quiz.replaceChildren(box);
-      announce(`${n} de ${of}`);
+      announce(`${n} of ${of}`);
       next.focus({ preventScroll: true });
 
       if (motion.on()) {
@@ -262,6 +454,7 @@
     // Digits pick an option; Enter moves on after a miss.
     function key(e) {
       if (!reading || host.hidden) return false;
+      if (parts.cloze) return false;
       if (/^[1-4]$/.test(e.key) && picked === null && parts.card) {
         const q = reading.questions[index];
         const n = Number(e.key) - 1;
@@ -286,6 +479,7 @@
       },
       current: () => (reading ? reading.id : null),
       scores,
+      scoreKey,
       streak: () => streak,
       best: () => best,
       count: () => total,

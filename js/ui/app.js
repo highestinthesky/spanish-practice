@@ -42,7 +42,7 @@
     prompt: $('prompt'), gloss: $('gloss'), choices: $('choices'),
     form: $('form'), field: $('field'), input: $('input'), echo: $('echo'), submit: $('submit'),
     nudge: $('nudge'), fix: $('fix'), right: $('right'), why: $('why'), next: $('next'), keys: $('keys'), empty: $('empty'),
-    burst: $('burst'), conj: $('conj'), read: $('read'), flash: $('flash'), deck: $('deck'), flashDir: $('flash-dir'), live: $('live'),
+    burst: $('burst'), conj: $('conj'), read: $('read'), flash: $('flash'), deck: $('deck'), flashDir: $('flash-dir'), readActivity: $('read-activity'), live: $('live'),
   };
 
   const MODE_IDS = D.MODES.map((m) => m.id);
@@ -93,7 +93,7 @@
   // Row labels of the conjugation table.
   const SHORT = ['yo', 'tú', 'él', 'nosotros', 'vosotros', 'ellos'];
   const COMMAND = [null, 'tú', 'Ud.', 'nosotros', 'vosotros', 'Uds.'];
-  const HINTS = { rewrite: 'reescribe', en: 'traduce' };
+  const HINTS = { rewrite: 'rewrite', en: 'translate' };
 
   function announce(text) {
     el.live.textContent = '';
@@ -145,7 +145,7 @@
       const word = node('span', 'ch');
       const [before, after] = w.split('___');
       const gap = node('span', 'gap');
-      gap.setAttribute('aria-label', 'espacio');
+      gap.setAttribute('aria-label', 'blank');
       if (before) word.appendChild(document.createTextNode(before));
       word.appendChild(gap);
       if (after) word.appendChild(document.createTextNode(after));
@@ -200,7 +200,15 @@
       if (focus && D.lessons.order(focus) > D.lessons.order(el.upto.value)) store.setSetting('focus', '');
     }));
     el.focus.addEventListener('change', () => changed(() => store.setSetting('focus', el.focus.value)));
-    for (const input of railFor('lectura').querySelectorAll('input')) {
+    for (const input of el.readActivity.querySelectorAll('input')) {
+      input.addEventListener('change', () => {
+        store.setSetting('readActivity', input.value);
+        syncRail();
+        reading.mount(firstReading());
+        if (drawerOpen()) closeRail();
+      });
+    }
+    for (const input of railFor('lectura').querySelectorAll('input[name="reading"]')) {
       input.addEventListener('change', () => {
         store.setSetting('reading', input.value);
         syncRail();
@@ -294,19 +302,22 @@
           countOf(input).textContent = String(n);
         }
       }
-      poolText(session.poolSize(), 'verbo', 'verbos');
-      if (!session.tensesInPlay().length) el.empty.textContent = 'elige un tiempo';
+      poolText(session.poolSize(), 'verb', 'verbs');
+      if (!session.tensesInPlay().length) el.empty.textContent = 'pick a tense';
       return;
     }
     if (appMode === 'lectura') {
       const sc = reading.scores();
       const current = firstReading();
-      for (const input of railFor('lectura').querySelectorAll('input')) {
+      const story = readings().find((r) => r.id === current);
+      el.readActivity.hidden = !story.blanks;
+      for (const input of el.readActivity.querySelectorAll('input')) input.checked = input.value === (st.readActivity || 'verbs');
+      for (const input of railFor('lectura').querySelectorAll('input[name="reading"]')) {
         input.checked = input.value === current;
-        const s = sc[input.value];
+        const s = sc[reading.scoreKey(readings().find((r) => r.id === input.value))];
         countOf(input).textContent = s ? `${s.r}/${s.t}` : '–';
       }
-      poolText(readings().length, 'lectura', 'lecturas');
+      poolText(readings().length, 'story', 'stories');
       return;
     }
     if (appMode === 'tarjetas') {
@@ -321,9 +332,9 @@
         const g = groups.find((x) => x.id === input.value);
         countOf(input).textContent = String(g ? g.count : 0);
       }
-      poolText(flash.size(), 'tarjeta', 'tarjetas');
+      poolText(flash.size(), 'card', 'cards');
       const last = flash.scores()[flash.scoreKey(deck)];
-      if (last) el.pool.appendChild(node('span', 'pool-fresh', `última vez ${last.r}/${last.t}`));
+      if (last) el.pool.appendChild(node('span', 'pool-fresh', `last time ${last.r}/${last.t}`));
       return;
     }
     const general = appMode === 'general';
@@ -349,7 +360,7 @@
       input.disabled = n === 0;
       countOf(input).textContent = String(n);
     }
-    poolText(pool.length, 'ejercicio', 'ejercicios');
+    poolText(pool.length, 'exercise', 'exercises');
     if (pool.length) el.pool.appendChild(node('span', 'pool-fresh'));
     renderFresh();
   }
@@ -357,7 +368,7 @@
   // What is left for today: exercises answered right in the last day wait until tomorrow.
   function renderFresh() {
     const out = el.pool.querySelector('.pool-fresh');
-    if (out && isExercise(appMode)) out.textContent = `${deckFor(appMode).fresh()} para hoy`;
+    if (out && isExercise(appMode)) out.textContent = `${deckFor(appMode).fresh()} due today`;
   }
 
   /* ---------- drawer (narrow screens) ---------- */
@@ -663,7 +674,7 @@
     // A form missed before comes back flagged: "repaso" when it is the in-session retry, "fallado" from an earlier session.
     const misses = p.missed || (p.retry ? 1 : 0);
     el.flag.hidden = !(p.retry || p.missed);
-    el.flag.textContent = el.flag.hidden ? '' : `${p.retry ? 'repaso' : 'fallado'} ×${misses}`;
+    el.flag.textContent = el.flag.hidden ? '' : `${p.retry ? 'review' : 'missed'} ×${misses}`;
   }
 
   function nextPrompt(focusInput = true) {
@@ -686,7 +697,7 @@
     el.stage.dataset.show = 'big';
     flag(p);
     el.hint.hidden = false;
-    el.hint.textContent = p.tense.name;
+    el.hint.textContent = D.en(p.tense.name);
     el.prompt.replaceChildren();
 
     const chars = letters(el.verb, p.verb.inf);
@@ -720,7 +731,7 @@
     el.stage.dataset.show = it.big ? 'big' : 'sentence';
     flag(p);
 
-    const skill = D.lessons.skillName(it);
+    const skill = D.en(D.lessons.skillName(it));
     el.person.textContent = appMode === 'general' ? `${it.cat === 'mix' ? 'repaso' : it.lesson.slice(1)} · ${skill}` : skill;
     const hint = HINTS[it.form];
     el.hint.hidden = !hint;
@@ -736,7 +747,7 @@
       const span = words.length > 1 ? Math.max(...words.map((x) => x.length), Math.ceil(it.big.length / 2)) : it.big.length;
       el.verb.style.setProperty('--verb-scale', String(verbScale(span)));
       el.prompt.replaceChildren();
-      el.gloss.textContent = it.group ? D.lessons.groupName(it) : '';
+      el.gloss.textContent = it.group ? D.en(D.lessons.groupName(it)) : '';
     } else {
       el.verb.replaceChildren();
       el.verb.removeAttribute('aria-label');
@@ -784,7 +795,7 @@
     el.submit.dataset.mark = 'tick';
     el.input.readOnly = true;
     const slip = res.result === 'accent';
-    announce(slip ? `correcto. ojo con el acento: ${res.expected}` : 'correcto');
+    announce(slip ? `correct. watch the accent: ${res.expected}` : 'correct');
     // An accent slip shows the right spelling with the missed letters marked.
     const norm = appMode === 'conjugar' ? D.normalize.norm : D.exercise.norm;
     const chars = letters(el.echo, norm(slip || appMode === 'conjugar' ? res.expected : el.input.value), slip ? res.marks : null);
@@ -801,7 +812,7 @@
   }
 
   function showNudge(expected) {
-    el.nudge.replaceChildren(node('span', 'nudge-k', 'ojo con el acento'), node('span', 'nudge-w', expected));
+    el.nudge.replaceChildren(node('span', 'nudge-k', 'watch the accent'), node('span', 'nudge-w', expected));
     el.nudge.hidden = false;
     if (animate()) G.fromTo(el.nudge, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
@@ -817,7 +828,7 @@
     if (appMode === 'conjugar') renderTable(prompt);
     else fillGap(res.expected, 'bad');
     wrongShownAt = Date.now();
-    announce(`incorrecto: ${res.expected}${note ? `. ${note}` : ''}`);
+    announce(`wrong: ${res.expected}${note ? `. ${note}` : ''}`);
     if (!animate()) return;
     motion.shake(el.card);
     G.fromTo(el.fix, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' });
@@ -839,7 +850,7 @@
     fillGap(res.expected, res.ok ? 'good' : 'bad');
     if (res.ok) {
       setMode('correct');
-      announce('correcto');
+      announce('correct');
       celebrate(true, buttons[i]);
       scheduleNext(CHOICE_DELAY_MS + 250);
       return;
@@ -850,7 +861,7 @@
     el.right.style.setProperty('--right-scale', String(answerScale(chars.length)));
     el.why.textContent = it.why || '';
     wrongShownAt = Date.now();
-    announce(`incorrecto: ${res.expected}${it.why ? `. ${it.why}` : ''}`);
+    announce(`wrong: ${res.expected}${it.why ? `. ${it.why}` : ''}`);
     el.next.focus({ preventScroll: true });
     if (!animate()) return;
     G.fromTo(el.fix, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', delay: 0.15, clearProps: 'transform,opacity' });
